@@ -26,7 +26,8 @@ cp .env.example .env
 
 - `GIGACHAT_KEY` — ключ cloud.ru
 - `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` — проект Langfuse. Для облака EU это `https://cloud.langfuse.com`
-- `LESSON_API_TOKEN` — токен, который Langfuse передаёт сервису. Пока переменная пустая, локальные `/stream` и `/resume` открыты
+- `LESSON_API_TOKEN` — токен, который Langfuse и `lesson.ps1` передают сервису. Пока переменная пустая, локальные `/stream` и `/resume` открыты
+- `LESSON_BASE_URL` — адрес уже запущенного сервиса для `lesson.ps1`. Свой компьютер: `http://127.0.0.1:8000`. Чужой сервис с префиксом `/bench`: `https://<ваш-сервис>/bench`
 - `LANGFUSE_WEBHOOK_SECRET` — секрет подписи `x-langfuse-signature`, если в датасете включена подпись вебхука
 
 ```bash
@@ -95,6 +96,15 @@ uvicorn app:app --port 8000
 ```bash
 curl -X POST http://127.0.0.1:8000/stream -H "Content-Type: application/json" -d "{\"user_input\":\"Напиши сказку\",\"reflector_cycles\":1,\"thread_id\":\"letter-1\",\"model\":\"GigaChat/GigaChat-3-Pro\"}"
 ```
+
+С своего компьютера тот же вызов делает `lesson.ps1`. Он читает `LESSON_BASE_URL` и `LESSON_API_TOKEN` из `.env` рядом со скриптом. Ключи в репозиторий не кладутся.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\lesson.ps1 "Напиши сказку"
+powershell -ExecutionPolicy Bypass -File .\lesson.ps1 -Resume -Thread my-1 "Про гнома Гигасика, который побеждает мировое зло"
+```
+
+Свой тред: `-Thread story-2`. Другая модель: `-Model ai-sage/GigaChat3-10B-A1.8B`.
 
 В потоке NDJSON придёт `__interrupt__` с вопросом. Продолжение:
 
